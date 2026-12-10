@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Country info agent</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.3rem; margin-bottom: .2rem; }
+  p.sub { margin-top: 0; color: #666; }
+  form { display: flex; gap: .5rem; }
+  input { flex: 1; padding: .5rem; font: inherit; border: 1px solid #999; }
+  button { padding: .5rem 1rem; font: inherit; }
+  .ex a { margin-right: .8rem; font-size: .9rem; }
+  #out { margin-top: 1.2rem; padding: .8rem; border-left: 3px solid #999; background: #f6f6f6; display: none; }
+  #meta { color: #777; font-size: .8rem; margin-top: .4rem; }
+</style>
+</head>
+<body>
+<h1>Country info agent</h1>
+<p class="sub">Ask about a country's capital, population, currency, languages, region, area, time zones, borders or calling code.</p>
+<form id="f">
+  <input id="q" maxlength="300" placeholder="What currency does Japan use?" autofocus>
+  <button>Ask</button>
+</form>
+<p class="ex">
+  <a href="#">What is the population of Germany?</a>
+  <a href="#">What is the capital and population of Brazil?</a>
+  <a href="#">Tell me about Chile</a>
+</p>
+<div id="out"><div id="ans"></div><div id="meta"></div></div>
+<script>
+const q = document.getElementById('q'), out = document.getElementById('out');
+async function ask(text) {
+  out.style.display = 'block';
+  document.getElementById('ans').textContent = '…';
+  document.getElementById('meta').textContent = '';
+  try {
+    const r = await fetch('/ask', { method: 'POST', headers: {'Content-Type': 'application/json'},
+                                    body: JSON.stringify({ question: text }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.detail || r.status);
+    document.getElementById('ans').textContent = j.answer;
+    document.getElementById('meta').textContent =
+      `status: ${j.status} · intent: ${j.meta.intent_parser} · ${j.meta.latency_ms} ms`;
+  } catch (e) {
+    document.getElementById('ans').textContent = 'Something went wrong. Please try again.';
+  }
+}
+document.getElementById('f').onsubmit = e => { e.preventDefault(); if (q.value.trim()) ask(q.value); };
+document.querySelectorAll('.ex a').forEach(a => a.onclick = e => { e.preventDefault(); q.value = a.textContent; ask(a.textContent); });
+</script>
+</body>
+</html>
