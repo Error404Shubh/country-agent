@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: country-agent
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: RESTCOUNTRIES_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false   # optional; without it the rule-based parser is used
